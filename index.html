@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d15">
+    <meta name="description" content="Monitoreo en vivo del Indicador de Severidad Vibratoria (ISV) del torno SKAND.">
+    <title>ISV | Monitor de vibraciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="ISV monitor, inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">ISV <span class="brand-divider">/</span> MONITOR</span>
+            <span class="brand-caption">INDICADOR DE SEVERIDAD VIBRATORIA</span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <div class="connection-badge" id="connection-badge" data-state="connecting" role="status" aria-live="polite">
+            <span class="connection-dot"></span>
+            <span id="connection-label">Conectando</span>
+          </div>
+          <button class="button button-quiet" id="export-button" type="button" aria-label="Exportar historial a CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Exportar CSV</span>
+          </button>
+          <button class="button button-quiet" id="logout-button" type="button" hidden aria-label="Cerrar sesión">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            <span>Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="demo-banner" id="demo-banner" hidden>
+        MODO DEMOSTRACIÓN · datos simulados, no corresponden a mediciones reales
+      </div>
+
+      <main>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> MONITOREO DE CONDICIÓN · ISO 10816-1 CLASE I</p>
+            <h1 id="page-title">Torno SKAND <span class="heading-slash">/</span> Motor</h1>
+            <p class="subtitle" id="machine-subtitle">Motor 2 HP · lado polea</p>
+          </div>
+          <div class="updated-panel">
+            <span class="updated-label">ÚLTIMO DATO</span>
+            <span class="updated-time" id="updated-age">—</span>
+            <span class="updated-sub" id="updated-time">Esperando datos</span>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Indicadores principales">
+          <!-- Semáforo -->
+          <article class="metric-card status-card" id="status-card" data-zone="none">
+            <div class="metric-top">
+              <span class="metric-label">SEMÁFORO ISV</span>
+              <span class="source-chip" id="source-chip">—</span>
+            </div>
+            <div class="status-body">
+              <div class="lamps" aria-hidden="true">
+                <span class="lamp lamp-red"></span>
+                <span class="lamp lamp-amber"></span>
+                <span class="lamp lamp-green"></span>
+              </div>
+              <div class="status-main">
+                <div class="metric-value-row">
+                  <span class="metric-value" id="radial-value">—</span>
+                  <span class="metric-unit">mm/s</span>
+                </div>
+                <p class="zone-line"><span class="zone-chip" id="zone-chip">—</span> <span id="zone-text">Sin lectura</span></p>
+                <p class="zone-action" id="zone-action">Esperando la primera medición del ISV.</p>
+              </div>
+            </div>
+            <div class="iso-scale" aria-hidden="true">
+              <div class="iso-track">
+                <span class="iso-seg seg-a"></span><span class="iso-seg seg-b"></span><span class="iso-seg seg-c"></span><span class="iso-seg seg-d"></span>
+                <span class="iso-marker" id="iso-marker"></span>
+              </div>
+              <div class="iso-ticks"><span>0</span><span>0,71</span><span>1,8</span><span>4,5</span><span>6 mm/s</span></div>
+            </div>
+          </article>
+
+          <!-- Ejes -->
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">VELOCIDAD POR EJE</span>
+              <span class="metric-hint">10–1000 Hz</span>
+            </div>
+            <div class="axis-rows" id="axis-rows">
+              <div class="axis-row" data-axis="X">
+                <span class="axis-tag axis-x">X</span>
+                <div class="axis-bar"><span id="bar-x"></span></div>
+                <strong id="vx-value">—</strong>
+                <small id="fx-value">— Hz</small>
+              </div>
+              <div class="axis-row" data-axis="Y">
+                <span class="axis-tag axis-y">Y</span>
+                <div class="axis-bar"><span id="bar-y"></span></div>
+                <strong id="vy-value">—</strong>
+                <small id="fy-value">— Hz</small>
+              </div>
+              <div class="axis-row" data-axis="Z">
+                <span class="axis-tag axis-z">Z</span>
+                <div class="axis-bar"><span id="bar-z"></span></div>
+                <strong id="vz-value">—</strong>
+                <small id="fz-value">— Hz</small>
+              </div>
+            </div>
+            <div class="metric-foot"><span class="metric-foot-note">mm/s RMS · frecuencia dominante · <span id="axial-note">eje axial —</span></span></div>
+          </article>
+
+          <!-- Tendencia vs línea base -->
+          <article class="metric-card" id="trend-card" data-alert="false">
+            <div class="metric-top">
+              <span class="metric-label">TENDENCIA VS LÍNEA BASE</span>
+              <span class="metric-hint" id="baseline-hint">base —</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value" id="delta-value">—</span>
+              <span class="metric-unit">mm/s</span>
+            </div>
+            <div class="delta-track" aria-hidden="true"><span class="delta-fill" id="delta-fill"></span><span class="delta-limit"></span></div>
+            <div class="metric-foot"><span class="metric-foot-note" id="delta-note">Alerta si sube más de 0,45 mm/s</span></div>
+          </article>
+
+          <!-- Enlace y adquisición -->
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">ENLACE Y ADQUISICIÓN</span>
+              <span class="metric-indicator" id="validity-indicator"></span>
+            </div>
+            <dl class="link-stats">
+              <div><dt>Actualiza cada</dt><dd id="interval-value">—</dd></div>
+              <div><dt>Muestreo</dt><dd id="fs-value">—</dd></div>
+              <div><dt>Desbordes</dt><dd id="overflow-value">—</dd></div>
+              <div><dt>Mediciones</dt><dd id="count-value">—</dd></div>
+            </dl>
+            <div class="metric-foot"><span class="metric-foot-note" id="validity-label">Sin lectura</span></div>
+          </article>
+        </section>
+
+        <section class="trend-section" aria-label="Tendencia de vibración">
+          <article class="panel chart-panel chart-panel-wide">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">TENDENCIA</p>
+                <h2>Velocidad de vibración en el tiempo</h2>
+              </div>
+              <div class="control-row">
+                <div class="range-control" role="group" aria-label="Rango de tiempo">
+                  <button class="range-button is-active" type="button" data-range="sesion" aria-pressed="true">Sesión</button>
+                  <button class="range-button" type="button" data-range="1h" aria-pressed="false">1 h</button>
+                  <button class="range-button" type="button" data-range="24h" aria-pressed="false">24 h</button>
+                  <button class="range-button" type="button" data-range="todo" aria-pressed="false">Todo</button>
+                </div>
+                <div class="range-control" role="group" aria-label="Escala vertical">
+                  <button class="scale-button is-active" type="button" data-scale="ajustada" aria-pressed="true">Ajustada</button>
+                  <button class="scale-button" type="button" data-scale="iso" aria-pressed="false">ISO 0–6</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-tall">
+              <canvas id="trend-chart" role="img" aria-label="Velocidad radial y por eje en el tiempo, con las zonas de la norma ISO 10816-1"></canvas>
+              <p class="chart-empty" id="trend-empty" hidden>No hay mediciones en este rango.</p>
+            </div>
+            <div class="chart-legend" id="trend-legend" role="group" aria-label="Mostrar u ocultar series">
+              <button class="legend-toggle is-visible" type="button" data-series="0" aria-pressed="true"><i class="legend-line legend-radial"></i>V radial (clasifica)</button>
+              <button class="legend-toggle is-visible" type="button" data-series="1" aria-pressed="true"><i class="legend-dot legend-x"></i>Eje X</button>
+              <button class="legend-toggle is-visible" type="button" data-series="2" aria-pressed="true"><i class="legend-dot legend-y"></i>Eje Y</button>
+              <button class="legend-toggle is-visible" type="button" data-series="3" aria-pressed="true"><i class="legend-dot legend-z"></i>Eje Z</button>
+              <button class="legend-toggle is-visible" type="button" data-series="4" aria-pressed="true"><i class="legend-line legend-live"></i>En vivo (promedio móvil)</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="charts-grid" aria-label="Análisis de frecuencia">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">ESPECTRO · ÚLTIMA MEDICIÓN</p>
+                <h2>Velocidad por banda de 10 Hz</h2>
+              </div>
+              <div class="range-control" role="group" aria-label="Rango del espectro">
+                <button class="spectrum-button" type="button" data-fmax="200" aria-pressed="false">10–200 Hz</button>
+                <button class="spectrum-button is-active" type="button" data-fmax="1000" aria-pressed="true">10–1000 Hz</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="spectrum-chart" role="img" aria-label="Espectro de velocidad por bandas de 10 Hz para cada eje"></canvas>
+              <p class="chart-empty" id="spectrum-empty">El espectro aparece con el programa ISV_firebase_v2 del ESP32.</p>
+            </div>
+            <div class="chart-legend" id="spectrum-legend" role="group" aria-label="Mostrar u ocultar ejes del espectro">
+              <button class="legend-toggle is-visible" type="button" data-series="0" aria-pressed="true"><i class="legend-dot legend-x"></i>Eje X</button>
+              <button class="legend-toggle is-visible" type="button" data-series="1" aria-pressed="true"><i class="legend-dot legend-y"></i>Eje Y</button>
+              <button class="legend-toggle is-visible" type="button" data-series="2" aria-pressed="true"><i class="legend-dot legend-z"></i>Eje Z</button>
+            </div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">FRECUENCIA DOMINANTE</p>
+                <h2>Dónde está la mayor vibración</h2>
+              </div>
+              <span class="panel-unit">Hz</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="frequency-chart" role="img" aria-label="Frecuencia dominante de cada eje en el tiempo"></canvas>
+            </div>
+            <div class="chart-legend" id="frequency-legend" role="group" aria-label="Mostrar u ocultar ejes">
+              <button class="legend-toggle is-visible" type="button" data-series="0" aria-pressed="true"><i class="legend-dot legend-x"></i>Eje X</button>
+              <button class="legend-toggle is-visible" type="button" data-series="1" aria-pressed="true"><i class="legend-dot legend-y"></i>Eje Y</button>
+              <button class="legend-toggle is-visible" type="button" data-series="2" aria-pressed="true"><i class="legend-dot legend-z"></i>Eje Z</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="panel-heading history-heading">
+            <div>
+              <p class="eyebrow">REGISTRO</p>
+              <h2 id="history-title">Últimas mediciones completas</h2>
+            </div>
+            <span class="history-count" id="history-count">0 registros</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Fecha y hora</th>
+                  <th scope="col">Zona</th>
+                  <th scope="col">V radial <span>(mm/s)</span></th>
+                  <th scope="col">X <span>(mm/s)</span></th>
+                  <th scope="col">Y <span>(mm/s)</span></th>
+                  <th scope="col">Z <span>(mm/s)</span></th>
+                  <th scope="col">f dominante <span>(Hz)</span></th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr class="empty-row"><td colspan="8">Esperando mediciones del ISV…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span><span class="footer-mark"></span> ISV · PROYECTO DE TÍTULO INACAP VALDIVIA</span>
+        <span id="source-label">Fuente: Firebase Realtime Database</span>
+      </footer>
+    </div>
+
+    <!-- Inicio de sesión (se muestra solo si las reglas lo piden) -->
+    <div class="login-overlay" id="login-overlay" hidden>
+      <form class="login-card" id="login-form">
+        <p class="eyebrow"><span class="eyebrow-line"></span> ACCESO</p>
+        <h2>Iniciar sesión</h2>
+        <p class="login-help">Usa un usuario creado en Firebase Authentication.</p>
+        <label>Correo<input id="login-email" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="login-pass" type="password" autocomplete="current-password" required></label>
+        <p class="login-error" id="login-error" role="alert"></p>
+        <button class="button button-primary" type="submit" id="login-submit">Entrar</button>
+        <button class="button button-quiet" type="button" id="demo-button">Ver demostración con datos simulados</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

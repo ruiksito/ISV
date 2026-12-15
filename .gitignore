@@ -1,0 +1,11 @@
+# Datos de captura y archivos locales
+*.csv
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claves y credenciales (nunca subirlas)
+*firebase-adminsdk*.json
+secretos.h
+.env
